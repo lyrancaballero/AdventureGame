@@ -27,6 +27,7 @@ public class Player
 			return false;
 		}
 
+		ReturnDirection = Room.GetReciprocalDirection(direction);
 		CurrentRoom = destination;
 		message = $"You move {direction} to {CurrentRoom.Name}.";
 		return true;
@@ -69,4 +70,6 @@ public class Player
 		message = $"You drop the {item.Name}.";
 		return true;
 	}
+
+	public string? ReturnDirection { get; private set; }
 }
