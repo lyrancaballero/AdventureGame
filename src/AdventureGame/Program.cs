@@ -60,6 +60,15 @@ public class Program
 		innerHall.PlaceItem(chestKey);
 		innerHall.PlaceChest(chest);
 
+		// GDD 1.7.0 baseline supplement (not part of Lesson 10's supplied world setup).
+		// FR-014: unlocked, closed door; FR-006: a second Archive exit and off-Lamp scenarios.
+		Room annex = new Room("Annex", "A small lit chamber beyond the archive.");
+		archive.Connect(NORTH, annex);
+		Door woodenDoor = new Door("Wooden Door");
+		archive.AttachDoor(NORTH, woodenDoor);
+		Lamp spareLamp = new Lamp("Spare Lamp", "Another oil lamp.");
+		annex.PlaceItem(spareLamp);
+
 		Player player = new Player(entrance);
 
 		IReadOnlyList<ICommand> commands = new ICommand[]

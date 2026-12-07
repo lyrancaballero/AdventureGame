@@ -13,18 +13,18 @@ public class Lamp : Item
 	{
 		IsOn = !IsOn;
 
-		if (IsOn) { return "The Lamp is now on."; }
+		if (IsOn) { return $"The {Name} is now on."; }
 
 		return Program.HasLight(player)
-			? "The Lamp is now off."
-			: "The Lamp is now off." + System.Environment.NewLine + "The room falls dark.";
+			? $"The {Name} is now off."
+			: $"The {Name} is now off." + System.Environment.NewLine + "The room falls dark.";
 	}
 
 	public override bool TryUse(Player player, string? target, out string message)
 	{
 		if (target is not null)
 		{
-			message = "The Lamp does not accept a target.";
+			message = $"The {Name} does not accept a target.";
 			return false;
 		}
 

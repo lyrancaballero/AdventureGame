@@ -458,4 +458,48 @@ public class GrueCommandTests
 		Assert.DoesNotContain("A Grue devours you.", malformed);
 		Assert.Contains("You leave the dungeon.", malformed);
 	}
+
+	// GDD 1.7.0 supplemental scenarios; these tests are not verbatim lesson code.
+	[Fact]
+	public void Baseline_UnlockedWoodenDoorAndAlternativeDarkExit()
+	{
+		string output = Play("GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH",
+			"GO NORTH", "OPEN WOODEN DOOR", "GO NORTH", "GO SOUTH", "GO SOUTH",
+			"USE LAMP", "GO NORTH", "GO NORTH", "QUIT");
+		Assert.Contains("The Wooden Door is closed. You cannot pass.", output);
+		Assert.Contains("You open the Wooden Door.", output);
+		Assert.Contains("You move NORTH to Annex.", output);
+		Assert.Contains("A Grue devours you.", output);
+		Assert.Equal(output.IndexOf("You move NORTH to Annex.", StringComparison.Ordinal),
+			output.LastIndexOf("You move NORTH to Annex.", StringComparison.Ordinal));
+		Assert.DoesNotContain("You leave the dungeon.", output);
+	}
+
+	[Theory]
+	[InlineData("TAKE LAMP")]
+	[InlineData("USE LAMP")]
+	public void Baseline_UnlitDroppedOffLampCannotBeTakenOrUsed(string attempt)
+	{
+		string output = Play("GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH",
+			"OPEN WOODEN DOOR", "GO NORTH", "TAKE SPARE LAMP", "USE SPARE LAMP",
+			"GO SOUTH", "USE LAMP", "DROP LAMP", "GO SOUTH", "USE SPARE LAMP",
+			"GO NORTH", attempt, "QUIT");
+		int dropped = output.IndexOf("You drop the Lamp.", StringComparison.Ordinal);
+		Assert.True(dropped >= 0);
+		string afterDrop = output.Substring(dropped);
+		Assert.Contains("A Grue devours you.", afterDrop);
+		Assert.DoesNotContain("You take the Lamp.", afterDrop);
+		Assert.DoesNotContain("You are not carrying LAMP.", afterDrop);
+		Assert.DoesNotContain("You leave the dungeon.", afterDrop);
+	}
+
+	[Fact]
+	public void Baseline_ActiveLampInDifferentRoomAndDarkQuit()
+	{
+		string output = Play("GO EAST", "TAKE LAMP", "USE LAMP", "DROP LAMP",
+			"GO NORTH", "QUIT");
+		Assert.Contains("It is dark. You cannot see the room or its contents.", output);
+		Assert.Contains("You leave the dungeon.", output);
+		Assert.DoesNotContain("A Grue devours you.", output);
+	}
 }

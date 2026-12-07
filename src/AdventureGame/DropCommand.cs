@@ -24,6 +24,6 @@ public class DropCommand : ICommand
 
 	public string DescribeInterruptedAttempt()
 	{
-		return "You drop one of your belongings. The sound it makes echoes and serves as a beacon for the thing that lurks in the darkness.";
+		return "You fumble with one of your belongings. A sound echoes and serves as a beacon for the thing that lurks in the darkness.";
 	}
 }
