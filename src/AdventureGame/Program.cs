@@ -16,6 +16,8 @@ public class Program
 
 		Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
 
+		Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
+
 		entrance.Connect(EAST, gallery);
 		gallery.Connect(NORTH, archive);
 		gallery.Connect(EAST, storage);
@@ -36,6 +38,9 @@ public class Program
 		archive.PlaceItem(ironKey);
 		gallery.AttachDoor(EAST, ironDoor);
 
+		Lever lever = new Lever("Lever", storage, workshop, NORTH);
+		storage.PlaceLever(lever);
+
 		Player player = new Player(entrance);
 
 		IReadOnlyList<ICommand> commands = new ICommand[]
@@ -46,12 +51,14 @@ public class Program
 			new DropCommand(),
 			new InventoryCommand(),
 			new UseCommand(),
-			new OpenCommand()
+			new OpenCommand(),
+			new InteractCommand()
 		};
 
-		Console.WriteLine("Adventure Game — Doors and Keys Lab");
+		Console.WriteLine("Adventure Game — Levers and Passages");
 		Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-			$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, {QUIT}.");
+			$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+			$"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
 
 		ShowRoom(player);
 
@@ -63,7 +70,8 @@ public class Program
 			if (normalized.Length == 0)
 			{
 				Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-					$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, or {QUIT}.");
+					$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+					$"{INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
 				continue;
 			}
 
@@ -88,7 +96,8 @@ public class Program
 			if (selected is null)
 			{
 				Console.WriteLine($"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-					$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, or {QUIT}.");
+					$"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+					$"{INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
 				continue;
 			}
 
@@ -153,6 +162,12 @@ public class Program
 				string state = door.IsOpen ? "open" : door.IsLocked ? "locked" : "closed";
 				Console.WriteLine($"  {direction} door: {door.Name} ({state})");
 			}
+		}
+
+		foreach (Lever lever in room.Levers)
+		{
+			string state = lever.IsActivated ? "activated" : "inactive";
+			Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
 		}
 	}
 
