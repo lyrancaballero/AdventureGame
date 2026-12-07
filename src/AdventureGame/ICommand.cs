@@ -12,4 +12,6 @@ public interface ICommand
 	bool HasValidArguments(string[] words, out string message);
 	void Execute(Player player, string target);
 	string DescribeInterruptedAttempt();
+
+	public const string USE = "USE";
 }
